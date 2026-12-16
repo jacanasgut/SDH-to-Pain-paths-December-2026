@@ -11,8 +11,8 @@
 #   2. Outputs: OUTDIR\<model tag>\ (one folder per model).
 #   3. S1: site dummies built from the data (every site with >= 10 CN + AD
 #      participants; reference CU), because December adds the TA and RE sites.
-#   4. The "expected" N / chi2 values in the cell headers are the NOVEMBER
-#      values, kept for comparison; December values differ.
+#   4. N, chi2 and key results in the cell headers are from the December data
+#      (run of 16 Dec 2026, B = 1000); November values are noted where they differ.
 # =============================================================================
 # NOVEMBER SCRIPT HISTORY
 # Models ordered from BEST to WORST results (Dec 2026). Each #%% cell runs on its own
@@ -29,8 +29,7 @@
 #   4. New cell F1: path diagram of the main model (Rank 1), drawn from its CSV.
 #   Expected values marked "recoded" were checked with an independent ML
 #   estimator (same chi2 as semopy for the original Rank 1: 826.25 / 497.81).
-#   Ranks 3-6: Part 1 is unchanged; Part 2 chi2 and frequency effects will
-#   differ slightly from the values written in their headers.
+#   (Cell headers now show December values; see item 4 above.)
 # =============================================================================
 # CELL 0 - SETUP (run this first): output folder and saving / plotting helpers.
 # Every model cell below saves, into OUTDIR:
@@ -144,20 +143,23 @@ print("outputs will be saved in:", OUTDIR)
 #     npi_total = NPI, observed (does not fit in AFF: loads 0.89 on a joint
 #                 factor that correlates 0.73 with CDR; joint-factor CFI 0.886)
 #   Covariates: sex, age on SDH, every mediator and every outcome.
-#     Part 1: -> chronic pain presence (CP_1), N = 721.
-#     Part 2: -> painful sites, frequency, intensity, only with pain, N = 240.
+#     Part 1: -> chronic pain presence (CP_1), N = 1005.
+#     Part 2: -> painful sites, frequency, intensity, only with pain, N = 315.
 #   Direct, indirect (a x b, per mediator) and total effects; percentile
 #   bootstrap CIs; bootstrap p-values BH-FDR corrected across both parts.
-# Data prep: 85 participants with no SDH answers set to NA; FTD excluded;
-#   complete cases; continuous variables z-scored.
-# Key results (Dec 2026, B = 1000), surviving FDR:
-#   SDH -> CDR 0.24, -> affective 0.39, -> NPI 0.30.
-#   Intensity: total 0.21 (p_FDR .014); indirect via affective 0.092 (.029)
-#     = ~43% of the total; direct 0.14 n.s.
-#   Presence: indirect via CDR -0.056 and via NPI +0.056 (both .008) cancel;
-#     direct and total n.s.  Sites, frequency: n.s.
-#   Fit: Part 1 CFI = 0.920, RMSEA = 0.068; Part 2 CFI = 0.895, RMSEA = 0.073.
-#   Expected chi2 (recoded): Part 1 = 826.25, Part 2 = 502.85.
+# Data prep: 41 CN + AD participants with no SDH answers set to NA; FTD
+#   excluded; complete cases; continuous variables z-scored.
+# Key results (December data, B = 1000), surviving FDR:
+#   SDH -> CDR 0.22 (Part 2: 0.31), -> NPI 0.14 (0.24); -> affective 0.10 n.s.
+#   Presence: indirect via CDR -0.047 and via NPI +0.024 (both p_FDR .010)
+#     cancel; direct and total n.s.
+#   Intensity: total 0.16 (p_FDR .023); affective -> intensity b = 0.25 (.017),
+#     but indirect via affective 0.031 n.s. (.42); direct 0.15 n.s.
+#   Sites, frequency: n.s.
+#   Fit: Part 1 CFI = 0.885, RMSEA = 0.083; Part 2 CFI = 0.863, RMSEA = 0.084.
+#   chi2: Part 1 = 1547.44, Part 2 = 723.36.
+#   November data (N = 721 / 240): SDH -> affective 0.39 and intensity indirect
+#     via affective 0.092 (p_FDR .023) were significant; both lost in December.
 # =============================================================================
 import numpy as np, pandas as pd, semopy
 if "load_data" not in globals(): raise SystemExit("Run CELL 0 (setup) first")
@@ -195,7 +197,7 @@ df["female"] = (df["Sex_1F_2M"] == 1).astype(float).where(df["Sex_1F_2M"].notna(
 df["age"] = df["demo_age"]
 df["CP_Frequency"] = df["CP_Frequency"].map({2: 1, 3: 2, 4: 3, 1: 4})   # higher = more often; daily = 4
 cc = df.dropna(subset=sdh + cov2 + boxes + sym)
-print("complete SDH + covariates + CDR + symptoms:", len(cc))       # expected 730
+print("complete SDH + covariates + CDR + symptoms:", len(cc))       # expected 1014
 zs = lambda s: (s - s.mean()) / s.std()
 
 def model_text(outcomes):
@@ -271,20 +273,21 @@ save_outputs(res, fits, OUTDIR, "rank1_parallel_CN_AD", "Rank 1 — SDH → CDR,
 #   (CDR carries dementia severity; the dummy carries dementia type).
 #   AFM (mostly cognitively normal relatives, CDR = 0) and "Other" (n = 4)
 #   are excluded. Covariates: sex, age, FTD on SDH, mediators and outcomes.
-#     Part 1: presence (CP_1), N = 842.  Part 2: with pain, N = 271.
+#     Part 1: presence (CP_1), N = 1191.  Part 2: with pain, N = 364.
 # Data prep: as Rank 1, but FTD included (deliberate departure from the
 #   project convention of excluding FTD).
-# Key results (Dec 2026, B = 1000), surviving FDR:
-#   SDH -> CDR 0.23, -> affective 0.36, -> NPI 0.27.
-#   Intensity: total 0.21 (p_FDR .018); indirect via affective 0.080 (.013).
-#   Presence: indirect via CDR -0.051 and via NPI +0.044 (both .008);
-#     total 0.083 borderline (p_FDR .079).
-#   Frequency and sites: n.s. (the NPI -> frequency path seen with the old
-#     frequency coding disappears after recoding: 0.030, p_FDR .38).
-#   FTD (vs others with the same SDH): more CDR 0.29, affective 0.24, NPI 0.33;
-#     no direct pain difference.
-#   Fit: Part 1 CFI = 0.912, RMSEA = 0.068; Part 2 CFI = 0.880, RMSEA = 0.075.
-#   Expected chi2 (recoded): Part 1 = 1004.37, Part 2 = 592.34.
+# Key results (December data, B = 1000), surviving FDR:
+#   SDH -> CDR 0.21 (Part 2: 0.27), -> NPI 0.13 (0.22),
+#     -> affective 0.11 (p_FDR .028; Part 2 0.15 n.s.).
+#   Presence: indirect via CDR -0.042 and via NPI +0.020 (both .008);
+#     direct and total n.s.
+#   Intensity: total 0.17 (p_FDR .028); affective -> intensity b = 0.29 (.008),
+#     but indirect via affective 0.044 n.s. (.13).
+#   Frequency and sites: n.s.
+#   Fit: Part 1 CFI = 0.873, RMSEA = 0.083; Part 2 CFI = 0.846, RMSEA = 0.086.
+#   chi2: Part 1 = 1936.76, Part 2 = 887.63.
+#   November data (N = 842 / 271): indirect via affective on intensity 0.080
+#     (p_FDR .013) was significant.
 #   NOTE: a first fit of Part 1 converged to an invalid solution (negative
 #   variances); check the variance-check line before trusting the output.
 # =============================================================================
@@ -325,7 +328,7 @@ df["female"] = (df["Sex_1F_2M"] == 1).astype(float).where(df["Sex_1F_2M"].notna(
 df["age"] = df["demo_age"]
 df["CP_Frequency"] = df["CP_Frequency"].map({2: 1, 3: 2, 4: 3, 1: 4})   # higher = more often; daily = 4
 cc = df.dropna(subset=sdh + cov2 + boxes + sym)
-print("complete SDH + covariates + CDR + symptoms:", len(cc))       # expected 852
+print("complete SDH + covariates + CDR + symptoms:", len(cc))       # expected 1201
 zs = lambda s: (s - s.mean()) / s.std()
 
 def model_text(outcomes):
@@ -402,19 +405,21 @@ save_outputs(res, fits, OUTDIR, "rank2_parallel_CN_AD_FTD", "Rank 2 — SDH → 
 #   COG: latent cognitive decline from the 6 standard CDR boxes (replaces the
 #        AD dummy; CDR = 0 for all CN). COG mediates SDH -> pain.
 #   Covariates: sex, age (on SDH, COG and every outcome).
-#     Part 1: -> chronic pain presence (CP_1), N = 723.
-#     Part 2: -> painful sites, frequency, intensity, only with pain, N = 240.
+#     Part 1: -> chronic pain presence (CP_1), N = 1017.
+#     Part 2: -> painful sites, frequency, intensity, only with pain, N = 318.
 #   Direct, indirect (a x b) and total effects; percentile bootstrap CIs;
 #   bootstrap p-values corrected by Benjamini-Hochberg FDR within this model
 #   (Part 1 + Part 2 pooled; covariate paths excluded).
-# Data prep: 85 participants with no SDH answers set to NA; FTD excluded;
-#   complete cases; continuous variables z-scored.
-# Key results (Dec 2026, B = 1000), surviving FDR:
-#   Presence: direct 0.115 (p_FDR = .046), indirect -0.029 (p_FDR = .022).
-#   Intensity: direct 0.19 (p_FDR = .046), total 0.21 (p_FDR = .022).
-#   Fit: Part 1 CFI = 0.917, RMSEA = 0.075; Part 2 CFI = 0.897, RMSEA = 0.078.
-#   Expected chi2: Part 1 = 731.87, Part 2 = 423.05.
-#   (Part 2 chi2 from before the frequency recoding; Part 1 unchanged.)
+# Data prep: 41 CN + AD participants with no SDH answers set to NA; FTD
+#   excluded; complete cases; continuous variables z-scored.
+# Key results (December data, B = 1000), surviving FDR:
+#   SDH -> CDR 0.23 (Part 2: 0.32).
+#   Presence: indirect -0.020 (p_FDR .043), CDR b = -0.086 (.043); direct n.s.
+#   Intensity: total 0.16 (p_FDR .043); direct 0.155 borderline (.066).
+#   Fit: Part 1 CFI = 0.890, RMSEA = 0.090; Part 2 CFI = 0.879, RMSEA = 0.087.
+#   chi2: Part 1 = 1354.03, Part 2 = 592.49.
+#   November data (N = 723 / 240): presence direct 0.115 and intensity direct
+#     0.19 were significant (p_FDR .046).
 # =============================================================================
 import numpy as np, pandas as pd, semopy
 if "load_data" not in globals(): raise SystemExit("Run CELL 0 (setup) first")
@@ -452,7 +457,7 @@ df["female"] = (df["Sex_1F_2M"] == 1).astype(float).where(df["Sex_1F_2M"].notna(
 df["age"] = df["demo_age"]
 df["CP_Frequency"] = df["CP_Frequency"].map({2: 1, 3: 2, 4: 3, 1: 4})   # higher = more often; daily = 4
 cc = df.dropna(subset=sdh + cov2 + boxes)
-print("complete SDH + covariates + CDR:", len(cc))          # expected 733
+print("complete SDH + covariates + CDR:", len(cc))          # expected 1027
 zs = lambda s: (s - s.mean()) / s.std()
 
 def model_text(outcomes):
@@ -520,24 +525,28 @@ save_outputs(res, fits, OUTDIR, "rank3_SDH_CDR", "Rank 3 — SDH → latent CDR 
 #   Step 1 - LPA: Gaussian mixture (diagonal covariances = LPA) on the 10
 #     z-scored SDH indices, K = 2, variance floor (reg_covar = 0.1) to stop
 #     profiles forming around values stuck at 0/1. Modal assignment:
-#     "disadvantaged" (n = 246, worse on 9/10 SDH) vs "advantaged" (n = 496).
-#     K chosen by BIC/entropy/interpretability (K = 4 only split by child labour).
+#     "disadvantaged" (n = 596, worse on 10/10 SDH) vs "advantaged" (n = 524).
+#     K chosen by BIC/entropy/interpretability (November data; K = 4 only split
+#     by child labour).
 #   Step 2 - two-part SEM: profile (1 = disadvantaged) -> COG (latent CDR,
 #     6 boxes) -> pain. Covariates: sex, age on COG and every outcome.
-#     Part 1: presence (CP_1), N = 723. Part 2: sites, frequency, intensity,
-#     only with pain, N = 240.
+#     Part 1: presence (CP_1), N = 1017. Part 2: sites, frequency, intensity,
+#     only with pain, N = 318.
 #   Effects are y-standardized (difference between profiles in SD units of
 #   the outcome; b paths fully standardized) - NOT comparable to the betas of
-#   Ranks 1-3 (multiply by ~0.48 to get a full beta).
+#   Ranks 1-3 (multiply by ~0.5 to get a full beta).
 #   Percentile bootstrap CIs; bootstrap p-values BH-FDR corrected.
-# Data prep: 85 participants with no SDH answers set to NA; FTD excluded;
-#   complete cases; continuous variables z-scored.
-# Key results (Dec 2026, B = 1000):
-#   Fit: Part 1 CFI = 0.976, RMSEA = 0.080; Part 2 CFI = 0.973, RMSEA = 0.073.
-#   Surviving FDR: profile -> CDR 0.33; painful sites direct 0.37, total 0.35.
-#   Borderline (p_FDR .07-.08): intensity total 0.33; presence indirect -0.033.
+# Data prep: 41 CN + AD participants with no SDH answers set to NA; FTD
+#   excluded; complete cases; continuous variables z-scored.
+# Key results (December data, B = 1000):
+#   Fit: Part 1 CFI = 0.976, RMSEA = 0.075; Part 2 CFI = 0.979, RMSEA = 0.062.
+#   Surviving FDR: profile -> CDR 0.36 (Part 2: 0.40).
+#   Borderline (p_FDR .072): intensity total 0.28; presence indirect -0.029.
+#   Painful sites: direct 0.20, total 0.19, n.s. (November: 0.37 / 0.35, both
+#     surviving FDR).
+#   chi2: Part 1 = 233.32, Part 2 = 99.33.
 #   Limitation: profile assignment fixed (classification uncertainty ignored;
-#   mean posterior 0.97).
+#   mean posterior 0.99).
 # =============================================================================
 import numpy as np, pandas as pd, semopy
 if "load_data" not in globals(): raise SystemExit("Run CELL 0 (setup) first")
@@ -588,11 +597,11 @@ lab = g.predict(Z); disadv = int(np.argmax(g.means_.sum(axis=1)))     # profile 
 df.loc[s.index, X] = (lab == disadv).astype(float)
 print("\nProfile means (z, higher = worse):\n",
       pd.DataFrame(Z, columns=sdh).groupby(lab == disadv).mean().T.rename(columns={False: "advantaged", True: "disadvantaged"}).round(2))
-print("profile sizes:", df[X].value_counts().to_dict())               # expected {0: 496, 1: 246}
+print("profile sizes:", df[X].value_counts().to_dict())               # expected {0: 524, 1: 596}
 
 # ---- Step 2: two-part SEM
 cc = df.dropna(subset=[X] + cov2 + boxes)
-print("complete profile + covariates + CDR:", len(cc))                 # expected 733
+print("complete profile + covariates + CDR:", len(cc))                 # expected 1027
 zs = lambda v: (v - v.mean()) / v.std()
 
 def model_text(outcomes):
@@ -663,18 +672,19 @@ save_outputs(res, fits, OUTDIR, "rank4_LPA_profiles", "Rank 4 — LPA profile (d
 #   COG: latent cognitive decline from the 6 standard CDR boxes (replaces the
 #        AD dummy; CDR = 0 for all CN). COG mediates SDH -> pain.
 #   Covariates: sex, age (on MAT, PSY, COG and every outcome).
-#     Part 1: -> chronic pain presence (CP_1), N = 723.
-#     Part 2: -> painful sites, frequency, intensity, only with pain, N = 240.
+#     Part 1: -> chronic pain presence (CP_1), N = 1017.
+#     Part 2: -> painful sites, frequency, intensity, only with pain, N = 318.
 #   Direct, indirect (a x b) and total effects per factor; percentile
 #   bootstrap CIs; bootstrap p-values corrected by BH-FDR within this model.
 # Data prep: as above.
-# Key results (Dec 2026, B = 1000):
-#   Fit: Part 1 CFI = 0.928, RMSEA = 0.071; Part 2 CFI = 0.911, RMSEA = 0.074.
-#   Uncorrected: MAT -> intensity total 0.27 [0.07, 0.53]; CDR masks presence.
-#   After FDR: only SDH -> CDR paths survive; no pain effect survives.
-#   Does NOT replicate the thesis (psychosocial > material).
-#   Expected chi2: Part 1 = 646.13, Part 2 = 382.14.
-#   (Part 2 chi2 from before the frequency recoding; Part 1 unchanged.)
+# Key results (December data, B = 1000):
+#   DID NOT ESTIMATE PROPERLY - do not interpret. MAT -> CDR = 1.04 and
+#   PSY -> CDR = -0.88 (standardized, > 1 in absolute value), bootstrap CIs of
+#   about +/-4, every p_FDR = .79: MAT and PSY cannot be separated in these data.
+#   Fit: Part 1 CFI = 0.892, RMSEA = 0.091; Part 2 CFI = 0.883, RMSEA = 0.087.
+#   chi2: Part 1 = 1333.02, Part 2 = 574.43.
+#   November data (N = 723 / 240): only SDH -> CDR paths survived FDR; no pain
+#     effect; did NOT replicate the thesis (psychosocial > material).
 # =============================================================================
 import numpy as np, pandas as pd, semopy
 if "load_data" not in globals(): raise SystemExit("Run CELL 0 (setup) first")
@@ -711,7 +721,7 @@ df["female"] = (df["Sex_1F_2M"] == 1).astype(float).where(df["Sex_1F_2M"].notna(
 df["age"] = df["demo_age"]
 df["CP_Frequency"] = df["CP_Frequency"].map({2: 1, 3: 2, 4: 3, 1: 4})   # higher = more often; daily = 4
 cc = df.dropna(subset=sdh + cov2 + boxes)
-print("complete SDH + covariates + CDR:", len(cc))          # expected 733
+print("complete SDH + covariates + CDR:", len(cc))          # expected 1027
 zs = lambda s: (s - s.mean()) / s.std()
 
 def model_text(outcomes):
@@ -782,18 +792,19 @@ save_outputs(res, fits, OUTDIR, "rank5_MAT_PSY_CDRlatent", "Rank 5 — Material 
 #   Same two SDH factors as Rank 5. Mediator: observed global CDR score
 #   (cdr_cdrtot: 0, 0.5, 1, 2; 0 for all CN), replacing the AD dummy.
 #   Covariates: sex, age on every path.
-#     Part 1: -> chronic pain presence (CP_1), N = 723.
-#     Part 2: -> painful sites, frequency, intensity, only with pain, N = 240.
+#     Part 1: -> chronic pain presence (CP_1), N = 1017.
+#     Part 2: -> painful sites, frequency, intensity, only with pain, N = 318.
 #   Direct, indirect (a x b) and total effects per factor; percentile
 #   bootstrap CIs; bootstrap p-values corrected by BH-FDR within this model.
 # Data prep: as above.
-# Key results (Dec 2026, B = 1000):
-#   Uncorrected: MAT -> intensity direct 0.27 [0.02, 0.65], total 0.27
-#   [0.07, 0.53]; CDR -> presence b = -0.09 [-0.18, -0.004].
-#   After FDR: only SDH -> CDR paths survive; no pain effect survives.
-#   Fit: Part 1 CFI = 0.785, RMSEA = 0.086; Part 2 CFI = 0.739, RMSEA = 0.093.
-#   Expected chi2: Part 1 = 415.32, Part 2 = 251.42.
-#   (Part 2 chi2 from before the frequency recoding; Part 1 unchanged.)
+# Key results (December data, B = 1000):
+#   DID NOT ESTIMATE PROPERLY - do not interpret. MAT -> CDR = 0.97 and
+#   PSY -> CDR = -0.82, bootstrap CIs of about +/-5, every p_FDR = .82 (same
+#   MAT / PSY problem as Rank 5).
+#   Fit: Part 1 CFI = 0.671, RMSEA = 0.117; Part 2 CFI = 0.648, RMSEA = 0.113.
+#   chi2: Part 1 = 1025.20, Part 2 = 428.61.
+#   November data (N = 723 / 240): only SDH -> CDR paths survived FDR; no pain
+#     effect survived.
 # =============================================================================
 import numpy as np, pandas as pd, semopy
 if "load_data" not in globals(): raise SystemExit("Run CELL 0 (setup) first")
@@ -830,7 +841,7 @@ df["female"] = (df["Sex_1F_2M"] == 1).astype(float).where(df["Sex_1F_2M"].notna(
 df["age"] = df["demo_age"]
 df["CP_Frequency"] = df["CP_Frequency"].map({2: 1, 3: 2, 4: 3, 1: 4})   # higher = more often; daily = 4
 cc = df.dropna(subset=sdh + cov2 + [CDR])
-print("complete SDH + covariates + CDR:", len(cc))          # expected 733
+print("complete SDH + covariates + CDR:", len(cc))          # expected 1027
 zs = lambda s: (s - s.mean()) / s.std()
 
 def model_text(outcomes):
@@ -896,20 +907,23 @@ save_outputs(res, fits, OUTDIR, "rank6_MAT_PSY_CDRtot", "Rank 6 — Material / p
 # TITLE: Two-part SEM — Rank 1 (CN + AD) adjusted for site [BH-FDR]
 # -----------------------------------------------------------------------------
 # What it does:
-#   Same model as Rank 1, plus site as covariate. Site = ID prefix, which names
-#   the site's lead investigator (e.g. AF = Avila, BE = Behrens). Five 0/1
-#   dummies (BN, AF, BE, LO, SL) with CU (largest site) as the reference; they
-#   adjust SDH, every mediator and every outcome, like sex and age.
-#   MA is dropped (1 person in the model sample).
-#     Part 1: presence (CP_1), N = 720.  Part 2: with pain, N = 240.
+#   Same model as Rank 1, plus site as covariate. Site = ID prefix. One 0/1
+#   dummy per site with >= 10 CN + AD participants, CU (largest site) as the
+#   reference; they adjust SDH, every mediator and every outcome, like sex and
+#   age. December data: 8 dummies (AF, BE, BN, LO, MA, RE, SL, TA); no site is
+#   dropped. Model sample by site (Part 1): CU 397, BN 254, TA 106, AF 85,
+#   BE 59, LO 53, MA 25, SL 18, RE 17.
+#     Part 1: presence (CP_1), N = 1005.  Part 2: with pain, N = 315.
 #   NOTE: all 18 SL participants have CP_1 = 1 (check recruitment / coding).
-# Key results (Dec 2026, B = 1000, recoded frequency), surviving FDR:
-#   Intensity: total 0.21 (p_FDR .038) - robust to site.
-#     Indirect via affective 0.038 (p_FDR .17): no longer significant
-#     (SDH -> affective falls 0.32 -> 0.20 within sites).
-#   Presence: indirect via CDR -0.033 (.022) survives; via NPI 0.032 (.17) does not.
-#   Fit: Part 1 CFI = 0.892, RMSEA = 0.069; Part 2 CFI = 0.860, RMSEA = 0.076.
-#   Expected chi2: Part 1 = 1169.88, Part 2 = 701.29.
+# Key results (December data, B = 1000), surviving FDR:
+#   SDH -> CDR 0.30 (Part 2: 0.33), -> NPI 0.24 (0.26); -> affective 0.13 n.s.
+#   Presence: indirect via CDR -0.048 (p_FDR .013) survives; via NPI 0.024
+#     (.17) does not.
+#   Intensity: total 0.14 (p_FDR .17) - NOT robust to site.
+#   Fit: Part 1 CFI = 0.862, RMSEA = 0.070; Part 2 CFI = 0.845, RMSEA = 0.072.
+#   chi2: Part 1 = 2176.73, Part 2 = 1032.30.
+#   November data (N = 720 / 240, 5 site dummies): intensity total 0.21
+#     (p_FDR .038) was robust to site.
 # =============================================================================
 import numpy as np, pandas as pd, semopy
 if "load_data" not in globals(): raise SystemExit("Run CELL 0 (setup) first")
