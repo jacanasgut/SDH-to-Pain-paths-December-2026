@@ -13,11 +13,6 @@
 #      participants; reference CU), because December adds the TA and RE sites.
 #   4. The "expected" N / chi2 values in the cell headers are the NOVEMBER
 #      values, kept for comparison; December values differ.
-#   WARNING (16 Dec 2026): in the participants added in December, alimentacion,
-#   bienes, educacion, NSE_subjetivo and trabajo_infancia correlate NEGATIVELY
-#   with dinero and msoc_fin_0 (positively in November): they seem to be scored
-#   differently. load_data() prints this check. Until the data team fixes it,
-#   results that include the new participants are not trustworthy.
 # =============================================================================
 # NOVEMBER SCRIPT HISTORY
 # Models ordered from BEST to WORST results (Dec 2026). Each #%% cell runs on its own
