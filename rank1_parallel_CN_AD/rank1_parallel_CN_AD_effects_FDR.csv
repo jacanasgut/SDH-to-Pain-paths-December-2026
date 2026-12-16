@@ -1,0 +1,39 @@
+part,effect,estimate,ci_low,ci_high,p_boot,p_FDR,sig_FDR
+PART 1,a: CDR ~ SDH,0.2209,0.1534,0.2873,0.002,0.0095,*
+PART 1,a: affective ~ SDH,0.1041,0.0024,0.1985,0.046,0.1455,
+PART 1,a: NPI ~ SDH,0.1405,0.0746,0.2136,0.002,0.0095,*
+PART 1,CP_1: direct,0.0064,-0.0652,0.0737,0.8511,0.9193,
+PART 1,CP_1: b CDR,-0.2128,-0.2927,-0.1327,0.002,0.0095,*
+PART 1,CP_1: indirect via CDR,-0.047,-0.0712,-0.0273,0.002,0.0095,*
+PART 1,CP_1: b affective,0.0646,-0.0203,0.1559,0.1758,0.4176,
+PART 1,CP_1: indirect via affective,0.0067,-0.0025,0.0202,0.2158,0.4343,
+PART 1,CP_1: b NPI,0.1683,0.076,0.2656,0.002,0.0095,*
+PART 1,CP_1: indirect via NPI,0.0236,0.008,0.0433,0.002,0.0095,*
+PART 1,CP_1: total,-0.0102,-0.0803,0.0531,0.7473,0.916,
+PART 2,a: CDR ~ SDH,0.31,0.1824,0.4241,0.002,0.0095,*
+PART 2,a: affective ~ SDH,0.1241,-0.0505,0.2834,0.1698,0.4176,
+PART 2,a: NPI ~ SDH,0.238,0.1125,0.3626,0.002,0.0095,*
+PART 2,Total_painfull_sites: direct,0.089,-0.0287,0.2391,0.1538,0.4176,
+PART 2,Total_painfull_sites: b CDR,-0.0714,-0.1959,0.0499,0.2857,0.4343,
+PART 2,Total_painfull_sites: indirect via CDR,-0.0221,-0.0699,0.0147,0.2857,0.4343,
+PART 2,Total_painfull_sites: b affective,0.0745,-0.0514,0.2234,0.2777,0.4343,
+PART 2,Total_painfull_sites: indirect via affective,0.0092,-0.009,0.037,0.4216,0.534,
+PART 2,Total_painfull_sites: b NPI,0.0178,-0.1188,0.1469,0.8511,0.9193,
+PART 2,Total_painfull_sites: indirect via NPI,0.0042,-0.0293,0.0386,0.8511,0.9193,
+PART 2,Total_painfull_sites: total,0.0804,-0.0387,0.2212,0.1998,0.4343,
+PART 2,CP_Frequency: direct,0.0625,-0.0687,0.2056,0.3876,0.526,
+PART 2,CP_Frequency: b CDR,-0.0863,-0.2416,0.0567,0.2557,0.4343,
+PART 2,CP_Frequency: indirect via CDR,-0.0268,-0.079,0.0178,0.2557,0.4343,
+PART 2,CP_Frequency: b affective,0.0121,-0.1384,0.161,0.8811,0.9193,
+PART 2,CP_Frequency: indirect via affective,0.0015,-0.0223,0.0257,0.9451,0.9451,
+PART 2,CP_Frequency: b NPI,0.0805,-0.073,0.236,0.3516,0.4949,
+PART 2,CP_Frequency: indirect via NPI,0.0191,-0.0176,0.0638,0.3516,0.4949,
+PART 2,CP_Frequency: total,0.0564,-0.0707,0.1828,0.4076,0.534,
+PART 2,CP_Intensity: direct,0.1496,0.0227,0.2767,0.028,0.0966,
+PART 2,CP_Intensity: b CDR,0.0046,-0.1478,0.1565,0.8951,0.9193,
+PART 2,CP_Intensity: indirect via CDR,0.0014,-0.0505,0.0486,0.8951,0.9193,
+PART 2,CP_Intensity: b affective,0.253,0.0837,0.4429,0.004,0.0169,*
+PART 2,CP_Intensity: indirect via affective,0.0314,-0.0151,0.0854,0.1678,0.4176,
+PART 2,CP_Intensity: b NPI,-0.0805,-0.2303,0.0637,0.2597,0.4343,
+PART 2,CP_Intensity: indirect via NPI,-0.0192,-0.0601,0.0152,0.2597,0.4343,
+PART 2,CP_Intensity: total,0.1633,0.0415,0.2815,0.006,0.0228,*

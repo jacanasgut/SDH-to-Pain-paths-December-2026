@@ -1,0 +1,16 @@
+# Participant data: never upload to GitHub
+*.xlsx
+*.xls
+*.sav
+*.csv
+# ...except the model summary tables (no participant-level data)
+!*_effects_FDR.csv
+!*_fit.csv
+
+# Reports and local run logs
+*.docx
+run_log.txt
+
+# Python environment and cache
+.venv/
+__pycache__/

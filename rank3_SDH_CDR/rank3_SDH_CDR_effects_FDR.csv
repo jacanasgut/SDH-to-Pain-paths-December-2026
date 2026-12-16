@@ -1,0 +1,19 @@
+part,effect,estimate,ci_low,ci_high,p_boot,p_FDR,sig_FDR
+PART 1,a (COG~SDH),0.2304,0.1659,0.2927,0.002,0.018,*
+PART 1,CP_1: b,-0.0857,-0.1527,-0.02,0.01,0.0432,*
+PART 1,CP_1: direct,0.0128,-0.0507,0.0802,0.7133,0.8559,
+PART 1,CP_1: indirect,-0.0197,-0.0375,-0.0045,0.01,0.0432,*
+PART 1,CP_1: total,-0.0069,-0.0695,0.0602,0.7952,0.8946,
+PART 2,a (COG~SDH),0.3235,0.2081,0.4386,0.002,0.018,*
+PART 2,Total_painfull_sites: b,-0.0383,-0.1451,0.0507,0.4056,0.6084,
+PART 2,Total_painfull_sites: direct,0.094,-0.0229,0.2436,0.1439,0.3699,
+PART 2,Total_painfull_sites: indirect,-0.0124,-0.053,0.0161,0.4056,0.6084,
+PART 2,Total_painfull_sites: total,0.0816,-0.0321,0.218,0.1898,0.4271,
+PART 2,CP_Frequency: b,-0.0044,-0.1395,0.1187,0.9491,0.9491,
+PART 2,CP_Frequency: direct,0.0682,-0.0683,0.2156,0.3357,0.6042,
+PART 2,CP_Frequency: indirect,-0.0014,-0.0494,0.0416,0.9491,0.9491,
+PART 2,CP_Frequency: total,0.0668,-0.0559,0.2053,0.2897,0.5794,
+PART 2,CP_Intensity: b,0.0297,-0.0954,0.1587,0.6314,0.8118,
+PART 2,CP_Intensity: direct,0.1547,0.0174,0.2938,0.022,0.0659,
+PART 2,CP_Intensity: indirect,0.0096,-0.0355,0.0498,0.6314,0.8118,
+PART 2,CP_Intensity: total,0.1643,0.0416,0.283,0.012,0.0432,*
