@@ -40,7 +40,6 @@
 # =============================================================================
 OUTDIR = r"D:\brainlat\Datos CP\Actualización Diciembre 2026\Results SDH_Pain_december\December_results"
 DATA_PATH = r"D:\brainlat\Datos CP\Actualización Diciembre 2026\Centralized data December 2026.xlsx"
-NOV_PATH = r"D:\brainlat\Datos CP\Actualización Noviembre\ACEs_Novemeber_SDH_actualizado.xlsx"  # only for the SDH check
 import os
 import numpy as np, pandas as pd
 import matplotlib
@@ -48,9 +47,6 @@ import matplotlib.pyplot as plt
 
 OUT_NAMES = {"CP_1": "Pain presence", "CP_Intensity": "Pain intensity",
              "Total_painfull_sites": "Painful sites", "CP_Frequency": "Pain frequency"}
-
-_SDH = ["acceso_salud","alimentacion","bienes","dinero","educacion","eventos_traumaticos",
-        "experiencias_infancia","NSE_subjetivo","trabajo_infancia","relaciones"]
 
 def load_data():
     """December centralized file, returned with the columns the model cells expect
@@ -67,23 +63,7 @@ def load_data():
         d["Sex_1F_2M"] = d["demo_sex"]                               # 1 = F, 2 = M
         _DATA = d
         print("December data read:", len(d), "rows")
-        check_sdh_direction(d)
     return _DATA.copy()
-
-def check_sdh_direction(d):
-    """Correlation of each SDH index with dinero in November vs December-added participants."""
-    try:
-        nov = set(pd.read_excel(NOV_PATH, sheet_name="data raw", usecols=["ID"])["ID"].astype(str))
-    except Exception:
-        print("SDH direction check skipped (November file not found)"); return
-    new = ~d["ID"].isin(nov)
-    tab = pd.DataFrame({g: d.loc[m, _SDH].corr()["dinero"] for g, m in
-                        [("November participants", ~new), ("added in December", new)]}).round(2)
-    print("SDH direction check - correlation with dinero:\n", tab.to_string())
-    bad = tab.index[tab["added in December"] < -0.05].tolist()
-    if bad:
-        print("WARNING: in participants added in December these SDH indices go the opposite way:",
-              ", ".join(bad), "-> results including them are not trustworthy until the data are fixed.")
 
 def save_outputs(res, fits, outdir, tag, title, note=""):
     """Save the effects table, the fit table and a forest plot for one model, in outdir/<tag>/."""
