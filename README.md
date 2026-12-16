@@ -1,5 +1,4 @@
-# Social determinants of health, cognitive decline and chronic pain: two-part SEMs (BrainLat)
-
+# Social determinants of health, cognitive decline and chronic pain: two-part SEMs 
 Structural equation models testing whether social determinants of health (SDH) relate to chronic pain
 through cognitive decline (CDR), affective symptoms (depression and anxiety) and neuropsychiatric
 symptoms (NPI), in cognitively normal participants and people with Alzheimer's disease (CN + AD)
