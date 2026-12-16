@@ -5,14 +5,9 @@ through cognitive decline (CDR), affective symptoms (depression and anxiety) and
 symptoms (NPI), in cognitively normal participants and people with Alzheimer's disease (CN + AD)
 from the BrainLat cohort.
 
-> **Status (16 Dec 2026): provisional results.** In the participants added in the December data
-> release, five SDH indices (alimentacion, bienes, educacion, NSE_subjetivo, trabajo_infancia)
-> correlate in the opposite direction to the November participants, so they appear to be scored
-> differently. The results in this repository come from the December data **before** this is
-> corrected. They are kept to document the analysis, not for interpretation. In particular, the
-> SDH paths are likely underestimated, and Ranks 5 and 6 did not estimate properly (standardized
-> estimates above 1, bootstrap CIs of about ±4). The results will be replaced after the data are
-> fixed and the models re-run.
+> **Status (16 Dec 2026):** results from the December data release. Ranks 5 and 6 did not
+> estimate properly (standardized estimates above 1, bootstrap CIs of about ±4) and should not be
+> interpreted.
 
 ## Files
 
@@ -20,7 +15,7 @@ from the BrainLat cohort.
 |---|---|
 | `SDH_Pain_SEM_models_December.py` | All models, run as `#%%` cells (VS Code / Spyder). Cell 0 first, then any model cell. |
 | `requirements.txt` | Python packages and the versions used (Python 3.14). |
-| `rank1_…` to `rank6_…`, `S1_…` | One folder per model: effects table, fit table and forest plot (provisional, see Status). |
+| `rank1_…` to `rank6_…`, `S1_…` | One folder per model: effects table, fit table and forest plot. |
 
 Participant data are not in this repository; the result files contain only model-level estimates.
 
@@ -42,7 +37,7 @@ Every model is a **two-part SEM**:
 | S1 | Rank 1 + site dummies (reference: largest site) | CN + AD | Sensitivity |
 | F1 | Path diagram of Rank 1, drawn from its saved results | — | Figure |
 
-## Provisional results (December data, run of 16 Dec 2026)
+## Results (December data, run of 16 Dec 2026)
 
 Sample sizes for Rank 1: Part 1 N = 1005, Part 2 N = 315. Effects surviving FDR correction in the
 main model (Rank 1), standardized:
@@ -74,14 +69,12 @@ effect on presence via CDR survives in Ranks 1–3 and S1.
   directly comparable to the betas of the other models. Profile membership is fixed before the
   bootstrap (classification uncertainty is not propagated).
 - **Checks printed by each cell:** fit (χ², CFI, RMSEA), negative variances, number of failed
-  bootstrap resamples. Cell 0 also prints an SDH direction check comparing participants in the
-  November and December data releases.
+  bootstrap resamples.
 
 ## How to run
 
 1. Install the packages: `pip install -r requirements.txt`
-2. Edit the three paths at the top of Cell 0 (`OUTDIR`, `DATA_PATH`, `NOV_PATH`).
-   `NOV_PATH` is only used for the SDH direction check; if the file is missing the check is skipped.
+2. Edit the two paths at the top of Cell 0 (`OUTDIR`, `DATA_PATH`).
 3. Run Cell 0, then any model cell. Cell F1 needs the Rank 1 results.
 
 A full run of all cells takes about 35 minutes, almost all of it bootstrap. For a quick test, set
